@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taha & Tamer — İşletme Takip & WhatsApp Paneli</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --taha: #818cf8;
+      --tamer: #34d399;
+      --warn: #f59e0b;
+      --done: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--done);
+    }
+
+    .user-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .user-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .user-btn.active[data-user="Taha"] {
+      background: var(--taha);
+      color: #0b1220;
+    }
+
+    .user-btn.active[data-user="Tamer"] {
+      background: var(--tamer);
+      color: #0b1220;
+    }
+
+    .add-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.4fr auto;
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .add-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-done {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-wa:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card.status-in_progress {
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+
+    .card.status-completed {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .biz-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge-pending { color: var(--muted); }
+    .badge-in_progress { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .badge-completed { color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+
+    .url-line {
+      font-size: 0.8rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .url-line a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .url-line a:hover {
+      text-decoration: underline;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .list-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .list-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .empty {
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 34px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0284c7;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Taha &amp; Tamer — İşletme Takip &amp; WhatsApp Paneli</h1>
+        <p>Kısa veya uzun Google Maps linkini ekle, backend çözümler, başla/bitir ve numaraya WhatsApp'tan yaz.</p>
+        <div class="sync-badge">
+          <span class="dot"></span>
+          <span id="syncStatusText">/api/resolve Backend + Sekme Canlı Senkron Aktif</span>
+        </div>
+      </div>
+
+      <div class="user-switch" id="userSwitch">
+        <button type="button" class="user-btn active" data-user="Taha">Taha</button>
+        <button type="button" class="user-btn" data-user="Tamer">Tamer</button>
+      </div>
+    </header>
+
+    <section class="add-box">
+      <div class="add-grid">
+        <input
+          type="text"
+          id="mapsUrlInput"
+          placeholder="Google Maps linki yapıştır (ör. https://maps.app.goo.gl/...)"
+        />
+        <input
+          type="text"
+          id="quickInfoInput"
+          placeholder="Opsiyonel: İşletme adı veya telefon yapıştır"
+        />
+        <button type="button" class="btn btn-primary" id="addBtn">Çöz ve Ekle</button>
+      </div>
+      <div class="hint">
+        Link eklendiğinde <code>/api/resolve</code> fonksiyonu kısa linki uzun linke çevirir, işletme adını ve varsa telefon numarasını çıkarır; numara varsa doğrudan <code>https://wa.me/...</code> bağlantısı hazırlar.
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabsBar">
+      <button type="button" class="tab-btn active" data-tab="all">Tüm İşletmeler (<span id="countAll">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="in_progress">Başlandı (<span id="countProgress">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="completed">Bitenler Listesi (<span id="countCompleted">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="contacts">İletişim Listesi (<span id="countContacts">0</span>)</button>
+    </nav>
+
+    <main id="contentArea"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const RESOLVE_ENDPOINT = "/api/resolve";
+    const STORAGE_KEY = "taha_tamer_isletmeler_v3";
+    const CHANNEL_NAME = "taha_tamer_isletmeler_channel";
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    let state = {
+      activeUser: "Taha",
+      activeTab: "all",
+      isResolving: false,
+      items: loadItems()
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveItems(broadcast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+      if (broadcast && channel) {
+        channel.postMessage({ type: "sync", items: state.items });
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (event) => {
+        if (event.data && event.data.type === "sync" && Array.isArray(event.data.items)) {
+          state.items = event.data.items;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+          renderAll();
+        }
+      };
+    }
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_KEY && event.newValue) {
+        try {
+          state.items = JSON.parse(event.newValue);
+          renderAll();
+        } catch {}
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function normalizeUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function normalizePhoneToTr(digits) {
+      let d = (digits || "").replace(/\D/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      if (d.length === 10 && /^[2-5]\d{9}$/.test(d)) return "90" + d;
+      if (d.length === 11 && d.startsWith("0")) return "9" + d;
+      if (d.length >= 10 && d.length <= 15) return d;
+      return "";
+    }
+
+    function extractPhone(text) {
+      if (!text) return "";
+      const decoded = (() => {
+        try {
+          return decodeURIComponent(text);
+        } catch {
+          return text;
+        }
+      })();
+
+      const candidates = decoded.match(/(?:tel:)?\+?\d[\d\s\-().]{7,18}\d/g) || [];
+      for (const raw of candidates) {
+        const normalized = normalizePhoneToTr(raw.replace(/^tel:/i, ""));
+        if (normalized) return normalized;
+      }
+
+      const blocks = decoded.match(/\d{10,13}/g) || [];
+      for (const blk of blocks) {
+        if (/^(?:36|37|38|39|40|41|42)\d{7,}$/.test(blk) && !blk.startsWith("905")) continue;
+        const normalized = normalizePhoneToTr(blk);
+        if (normalized) return normalized;
+      }
+
+      return "";
+    }
+
+    function extractNameFromUrl(urlStr) {
+      if (!urlStr) return "";
+      try {
+        const u = new URL(urlStr);
+        const qParam = u.searchParams.get("query") || u.searchParams.get("q") || "";
+        if (qParam && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qParam.trim())) {
+          return decodeURIComponent(qParam.replace(/\+/g, " ")).trim();
+        }
+        const path = decodeURIComponent(u.pathname || "");
+        const placeMatch = path.match(/\/maps\/place\/([^/]+)/i);
+        if (placeMatch && placeMatch[1] && !placeMatch[1].startsWith("@")) {
+          return placeMatch[1].replace(/\+/g, " ").trim();
+        }
+      } catch {}
+      return "";
+    }
+
+    async function resolveViaBackend(url) {
+      try {
+        const res = await fetch(RESOLVE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function buildWhatsAppUrl(phone) {
+      const normalized = normalizePhoneToTr(phone);
+      if (!normalized) return "";
+      return `https://wa.me/${normalized}`;
+    }
+
+    function statusLabel(status) {
+      if (status === "in_progress") return "Başlandı";
+      if (status === "completed") return "Bitti";
+      return "Bekliyor";
+    }
+
+    async function handleAddItem() {
+      if (state.isResolving) return;
+
+      const urlInput = document.getElementById("mapsUrlInput");
+      const infoInput = document.getElementById("quickInfoInput");
+      const addBtn = document.getElementById("addBtn");
+
+      const rawUrl = normalizeUrl(urlInput.value);
+      const extraInfo = infoInput.value.trim();
+
+      if (!rawUrl) {
+        showToast("Önce bir Google Maps linki gir.");
+        urlInput.focus();
+        return;
+      }
+
+      const duplicate = state.items.find(
+        (item) =>
+          item.mapsUrl.toLowerCase() === rawUrl.toLowerCase() ||
+          (item.resolvedUrl && item.resolvedUrl.toLowerCase() === rawUrl.toLowerCase())
+      );
+      if (duplicate) {
+        showToast("Bu link zaten listede mevcut!");
+        return;
+      }
+
+      state.isResolving = true;
+      addBtn.disabled = true;
+      addBtn.textContent = "Çözümleniyor...";
+
+      const backendData = await resolveViaBackend(rawUrl);
+      const finalUrl = (backendData && backendData.resolvedUrl) || rawUrl;
+
+      const phoneFromInfo = extractPhone(extraInfo);
+      const phoneFromUrl = extractPhone(finalUrl);
+      const phoneFromSnippet = backendData && backendData.snippet ? extractPhone(backendData.snippet) : "";
+      const phone = phoneFromInfo || phoneFromUrl || phoneFromSnippet;
+
+      let name = "";
+      if (extraInfo) {
+        const withoutPhone = extraInfo.replace(/(\+?\d[\d\s\-()]{7,18}\d)/g, " ").replace(/\s+/g, " ").trim();
+        if (withoutPhone && !/^https?:\/\//i.test(withoutPhone)) {
+          name = withoutPhone;
+        }
+      }
+      if (!name && backendData && backendData.name) {
+        name = backendData.name;
+      }
+      if (!name) {
+        name = extractNameFromUrl(finalUrl);
+      }
+      if (!name) {
+        name = "İsimsiz İşletme";
+      }
+
+      const newItem = {
+        id: "biz_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        mapsUrl: rawUrl,
+        resolvedUrl: finalUrl,
+        name,
+        phone,
+        status: "pending",
+        startedBy: null,
+        completedBy: null,
+        addedBy: state.activeUser
+      };
+
+      state.items.unshift(newItem);
+      saveItems(true);
+
+      urlInput.value = "";
+      infoInput.value = "";
+      state.isResolving = false;
+      addBtn.disabled = false;
+      addBtn.textContent = "Çöz ve Ekle";
+
+      renderAll();
+      showToast(`${newItem.name} eklendi.`);
+    }
+
+    function setItemStatus(id, nextStatus) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+
+      item.status = nextStatus;
+      if (nextStatus === "in_progress") {
+        item.startedBy = state.activeUser;
+      } else if (nextStatus === "completed") {
+        if (!item.startedBy) item.startedBy = state.activeUser;
+        item.completedBy = state.activeUser;
+      } else if (nextStatus === "pending") {
+        item.startedBy = null;
+        item.completedBy = null;
+      }
+
+      saveItems(true);
+      renderAll();
+      showToast(`"${item.name}" → ${statusLabel(nextStatus)}`);
+    }
+
+    function updateItemFields(id, newName, newPhone) {
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+
+      const cleanPhone = extractPhone(newPhone) || normalizePhoneToTr(newPhone) || (newPhone || "").replace(/\D/g, "");
+      item.name = (newName || "").trim() || "İsimsiz İşletme";
+      item.phone = cleanPhone;
+
+      saveItems(true);
+      renderAll();
+      showToast("Bilgiler güncellendi.");
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter((x) => x.id !== id);
+      saveItems(true);
+      renderAll();
+      showToast("Kayıt silindi.");
+    }
+
+    function copyText(text, label = "Kopyalandı") {
+      if (!text) {
+        showToast("Kopyalanacak veri yok.");
+        return;
+      }
+      navigator.clipboard?.writeText(text).then(
+        () => showToast(label),
+        () => showToast("Kopyalama başarısız.")
+      );
+    }
+
+    function renderCounts() {
+      const allCount = state.items.length;
+      const progressCount = state.items.filter((x) => x.status === "in_progress").length;
+      const completedItems = state.items.filter((x) => x.status === "completed");
+
+      document.getElementById("countAll").textContent = allCount;
+      document.getElementById("countProgress").textContent = progressCount;
+      document.getElementById("countCompleted").textContent = completedItems.length;
+      document.getElementById("countContacts").textContent = completedItems.length;
+    }
+
+    function renderCard(item) {
+      const waUrl = buildWhatsAppUrl(item.phone);
+      const displayUrl = item.resolvedUrl || item.mapsUrl;
+      const ownerBadge = item.startedBy
+        ? `<span class="badge">${item.startedBy} başladı</span>`
+        : `<span class="badge">Ekleyen: ${item.addedBy}</span>`;
+
+      return `
+        <article class="card status-${item.status}" data-id="${item.id}">
+          <div class="card-top">
+            <div class="biz-title">${escapeHtml(item.name)}</div>
+            <div class="badges">
+              <span class="badge badge-${item.status}">${statusLabel(item.status)}</span>
+              ${ownerBadge}
+            </div>
+          </div>
+
+          <div class="url-line">
+            <a href="${escapeAttr(displayUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayUrl)}</a>
+          </div>
+
+          <div class="field-row">
+            <input type="text" class="edit-name" value="${escapeAttr(item.name)}" placeholder="İşletme adı" />
+            <input type="text" class="edit-phone" value="${escapeAttr(item.phone)}" placeholder="Telefon (ör. 0532...)" />
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn btn-ghost btn-sm btn-save-meta">Kaydet</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-status" data-status="pending">Bekliyor</button>
+            <button type="button" class="btn btn-warn btn-sm btn-status" data-status="in_progress">Başlandı</button>
+            <button type="button" class="btn btn-done btn-sm btn-status" data-status="completed">Bitti</button>
+            ${
+              waUrl
+                ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>`
+                : `<button type="button" class="btn btn-ghost btn-sm" disabled>Numara Yok</button>`
+            }
+            <button type="button" class="btn btn-danger btn-sm btn-delete">Sil</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCompletedList(items) {
+      if (!items.length) {
+        return `<div class="empty">Henüz biten işletme yok. Bir işletmeyi <strong>Bitti</strong> yaptığında linki burada listelenir.</div>`;
+      }
+
+      return `
+        <div class="list-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <strong>Biten İşletmeler (${items.length})</strong>
+            <button type="button" class="btn btn-primary btn-sm" id="copyAllCompletedBtn">Tüm Biten Linkleri Kopyala</button>
+          </div>
+          ${items
+            .map((item) => {
+              const linkToUse = item.resolvedUrl || item.mapsUrl;
+              const waUrl = buildWhatsAppUrl(item.phone);
+              return `
+                <div class="list-item" data-id="${item.id}">
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(item.name)} <span class="badge badge-completed">${escapeHtml(item.completedBy || item.startedBy || "")}</span></div>
+                    <div class="url-line"><a href="${escapeAttr(linkToUse)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkToUse)}</a></div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${waUrl ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>` : ""}
+                    <button type="button" class="btn btn-ghost btn-sm btn-copy-single" data-url="${escapeAttr(linkToUse)}">Linki Kopyala</button>
+                    <button type="button" class="btn btn-warn btn-sm btn-status" data-status="in_progress">Geri Al</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    function renderContactsList(items) {
+      if (!items.length) {
+        return `<div class="empty">İletişim listesi şu an boş. İşlemi <strong>Bitti</strong> olan işletmeler otomatik olarak buraya düşer.</div>`;
+      }
+
+      return `
+        <div class="cards">
+          ${items
+            .map((item) => {
+              const waUrl = buildWhatsAppUrl(item.phone);
+              return `
+                <article class="card status-completed" data-id="${item.id}">
+                  <div class="card-top">
+                    <div class="biz-title">${escapeHtml(item.name)}</div>
+                    <span class="badge badge-completed">Bitti</span>
+                  </div>
+                  <div class="field-row">
+                    <input type="text" class="edit-name" value="${escapeAttr(item.name)}" placeholder="İşletme adı" />
+                    <input type="text" class="edit-phone" value="${escapeAttr(item.phone)}" placeholder="Telefon (0532...)" />
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-ghost btn-sm btn-save-meta">Numarayı Kaydet</button>
+                    ${
+                      waUrl
+                        ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>`
+                        : `<span class="badge badge-pending">Numara girilmemiş</span>`
+                    }
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderCounts();
+      const main = document.getElementById("contentArea");
+      const tab = state.activeTab;
+
+      if (tab === "all") {
+        if (!state.items.length) {
+          main.innerHTML = `<div class="empty">Henüz işletme eklenmedi. Yukarıdan Google Maps linki yapıştırarak başlayabilirsin.</div>`;
+          return;
+        }
+        main.innerHTML = `<div class="cards">${state.items.map(renderCard).join("")}</div>`;
+        return;
+      }
+
+      if (tab === "in_progress") {
+        const list = state.items.filter((x) => x.status === "in_progress");
+        if (!list.length) {
+          main.innerHTML = `<div class="empty">Şu an <strong>Başlandı</strong> durumunda işletme yok.</div>`;
+          return;
+        }
+        main.innerHTML = `<div class="cards">${list.map(renderCard).join("")}</div>`;
+        return;
+      }
+
+      if (tab === "completed") {
+        const list = state.items.filter((x) => x.status === "completed");
+        main.innerHTML = renderCompletedList(list);
+        const copyAllBtn = document.getElementById("copyAllCompletedBtn");
+        if (copyAllBtn) {
+          copyAllBtn.addEventListener("click", () => {
+            const text = list.map((x) => `${x.name} - ${x.resolvedUrl || x.mapsUrl}`).join("\n");
+            copyText(text, "Tüm biten linkler kopyalandı.");
+          });
+        }
+        return;
+      }
+
+      if (tab === "contacts") {
+        const list = state.items.filter((x) => x.status === "completed");
+        main.innerHTML = renderContactsList(list);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    document.getElementById("userSwitch").addEventListener("click", (e) => {
+      const btn = e.target.closest(".user-btn");
+      if (!btn) return;
+      state.activeUser = btn.dataset.user;
+      document.querySelectorAll(".user-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.user === state.activeUser);
+      });
+      showToast(`Aktif kişi: ${state.activeUser}`);
+    });
+
+    document.getElementById("tabsBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === state.activeTab);
+      });
+      renderAll();
+    });
+
+    document.getElementById("addBtn").addEventListener("click", handleAddItem);
+    document.getElementById("mapsUrlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAddItem();
+    });
+    document.getElementById("quickInfoInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAddItem();
+    });
+
+    document.getElementById("contentArea").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-id]");
+      const id = card ? card.dataset.id : null;
+
+      if (e.target.classList.contains("btn-status") && id) {
+        setItemStatus(id, e.target.dataset.status);
+        return;
+      }
+
+      if (e.target.classList.contains("btn-save-meta") && id && card) {
+        const nameVal = card.querySelector(".edit-name")?.value || "";
+        const phoneVal = card.querySelector(".edit-phone")?.value || "";
+        updateItemFields(id, nameVal, phoneVal);
+        return;
+      }
+
+      if (e.target.classList.contains("btn-delete") && id) {
+        deleteItem(id);
+        return;
+      }
+
+      if (e.target.classList.contains("btn-copy-single")) {
+        copyText(e.target.dataset.url, "Link kopyalandı.");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
