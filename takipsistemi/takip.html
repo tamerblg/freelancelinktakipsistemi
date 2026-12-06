@@ -3,392 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taha & Tamer — İşletme Takip & WhatsApp Paneli</title>
+  <title>Taha &amp; Tamer — İşletme Takip &amp; WhatsApp Paneli</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --taha: #818cf8;
-      --tamer: #34d399;
-      --warn: #f59e0b;
-      --done: #22c55e;
-      --danger: #ef4444;
-    }
+    :root{--bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--accent:#38bdf8;--taha:#818cf8;--tamer:#34d399;--warn:#f59e0b;--done:#22c55e;--danger:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:20px}
+    .container{max-width:1180px;margin:0 auto}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:18px}
+    .brand h1{font-size:1.25rem;font-weight:700}
+    .brand p{font-size:.88rem;color:var(--muted)}
+    .sync-badge{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--done)}
+    .dot.off{background:var(--warn)}
+    .header-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .user-switch{display:flex;align-items:center;gap:6px;background:var(--panel-2);padding:6px;border-radius:12px;border:1px solid var(--border)}
+    .user-btn{border:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;transition:.15s ease}
+    .user-btn.active[data-user="Taha"]{background:var(--taha);color:#0b1220}
+    .user-btn.active[data-user="Tamer"]{background:var(--tamer);color:#0b1220}
+    .add-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px}
+    .add-grid{display:grid;grid-template-columns:2fr 1.4fr auto;gap:12px}
+    @media (max-width:800px){.add-grid{grid-template-columns:1fr}}
+    input{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.92rem;outline:none}
+    input:focus{border-color:var(--accent)}
+    .btn{border:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:.9rem;cursor:pointer;transition:.15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+    .btn:focus-visible,.tab-btn:focus-visible,.user-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .btn-primary{background:var(--accent);color:#082f49}
+    .btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn-ghost{background:var(--panel-2);color:var(--text);border:1px solid var(--border)}
+    .btn-warn{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+    .btn-done{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+    .btn-wa{background:#16a34a;color:#fff}
+    .btn-wa:hover{background:#15803d}
+    .btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+    .btn-sm{padding:6px 11px;font-size:.8rem;border-radius:8px}
+    .hint{margin-top:10px;font-size:.8rem;color:var(--muted)}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .tab-btn{background:var(--panel);color:var(--muted);border:1px solid var(--border);padding:9px 15px;border-radius:10px;font-weight:600;font-size:.88rem;cursor:pointer}
+    .tab-btn.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+    @media (max-width:420px){.cards{grid-template-columns:1fr}}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+    .card.status-in_progress{border-color:rgba(245,158,11,.65)}
+    .card.status-completed{border-color:rgba(34,197,94,.55)}
+    .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .biz-title{font-size:1.04rem;font-weight:700;word-break:break-word}
+    .badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .badge{font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border)}
+    .badge-pending{color:var(--muted)}
+    .badge-in_progress{color:#fcd34d;border-color:rgba(245,158,11,.45)}
+    .badge-completed{color:#86efac;border-color:rgba(34,197,94,.45)}
+    .badge-Taha{color:var(--taha);border-color:var(--taha)}
+    .badge-Tamer{color:var(--tamer);border-color:var(--tamer)}
+    .url-line{font-size:.8rem;color:var(--accent);word-break:break-all}
+    .url-line a{color:inherit;text-decoration:none}
+    .url-line a:hover{text-decoration:underline}
+    .card-actions{display:flex;flex-wrap:wrap;gap:7px;padding-top:6px;border-top:1px solid var(--border)}
+    .list-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+    .list-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+    .list-item:last-child{border-bottom:none}
+    .empty{background:var(--panel);border:1px dashed var(--border);border-radius:14px;padding:34px 20px;text-align:center;color:var(--muted)}
+    .toast{position:fixed;bottom:20px;right:20px;background:#0284c7;color:#fff;padding:10px 16px;border-radius:10px;font-size:.88rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s ease;z-index:999}
+    .toast.show{opacity:1;transform:translateY(0)}
+    dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:20px;width:min(92vw,420px);margin:auto}
+    dialog::backdrop{background:rgba(2,6,23,.7)}
+    #dlgMsg{white-space:pre-line;margin-bottom:14px;word-break:break-word}
+    #dlgInput{margin-bottom:14px}
+    .dlg-actions{display:flex;justify-content:flex-end;gap:8px}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .brand p {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--done);
-    }
-
-    .user-switch {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel-2);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .user-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .user-btn.active[data-user="Taha"] {
-      background: var(--taha);
-      color: #0b1220;
-    }
-
-    .user-btn.active[data-user="Tamer"] {
-      background: var(--tamer);
-      color: #0b1220;
-    }
-
-    .add-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .add-grid {
-      display: grid;
-      grid-template-columns: 2fr 1.4fr auto;
-      gap: 12px;
-    }
-
-    @media (max-width: 800px) {
-      .add-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    input {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-ghost {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-
-    .btn-done {
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.4);
-    }
-
-    .btn-wa {
-      background: #16a34a;
-      color: #ffffff;
-    }
-
-    .btn-wa:hover {
-      background: #15803d;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
-    .hint {
-      margin-top: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card.status-in_progress {
-      border-color: rgba(245, 158, 11, 0.65);
-    }
-
-    .card.status-completed {
-      border-color: rgba(34, 197, 94, 0.55);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .biz-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-
-    .badge-pending { color: var(--muted); }
-    .badge-in_progress { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .badge-completed { color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
-
-    .url-line {
-      font-size: 0.8rem;
-      color: var(--accent);
-      word-break: break-all;
-    }
-
-    .url-line a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .url-line a:hover {
-      text-decoration: underline;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    @media (max-width: 520px) {
-      .field-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
-    }
-
-    .list-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .list-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .list-item:last-child {
-      border-bottom: none;
-    }
-
-    .empty {
-      background: var(--panel);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 34px 20px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0284c7;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: 0.2s ease;
-      z-index: 999;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .card.status-success{border-color:rgba(34,197,94,.55)}
+    .card.status-failed{border-color:rgba(239,68,68,.45)}
+    .badge-success{color:#86efac;border-color:rgba(34,197,94,.45)}
+    .badge-failed{color:#fca5a5;border-color:rgba(239,68,68,.45)}
+    .sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+    .sum div{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 16px}
+    .sum b{display:block;font-size:1.15rem}
+    .sum span{font-size:.78rem;color:var(--muted)}
+    .res-btn.active{box-shadow:0 0 0 2px var(--accent)}
   </style>
 </head>
 <body>
@@ -396,35 +88,32 @@
     <header>
       <div class="brand">
         <h1>Taha &amp; Tamer — İşletme Takip &amp; WhatsApp Paneli</h1>
-        <p>Kısa veya uzun Google Maps linkini ekle, backend çözümler, başla/bitir ve numaraya WhatsApp'tan yaz.</p>
+        <p>İşletmeleri ekle, onaylı başla/bitir/iptal/sil yönet, biten siteleri ve WhatsApp linklerini takip et.</p>
         <div class="sync-badge">
-          <span class="dot"></span>
-          <span id="syncStatusText">/api/resolve Backend + Sekme Canlı Senkron Aktif</span>
+          <span class="dot off" id="apiDot"></span>
+          <span id="syncStatusText">...</span><span id="presenceText" style="color:var(--text)"></span>
         </div>
       </div>
-
-      <div class="user-switch" id="userSwitch">
-        <button type="button" class="user-btn active" data-user="Taha">Taha</button>
-        <button type="button" class="user-btn" data-user="Tamer">Tamer</button>
+      <div class="header-controls">
+        <div class="user-switch" id="userSwitch">
+          <button type="button" class="user-btn active" data-user="Taha">Taha</button>
+          <button type="button" class="user-btn" data-user="Tamer">Tamer</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="copyPromptBtn">Prompt Kopyala</button>
+        <button type="button" class="btn btn-done btn-sm res-btn" data-tab="success">Başarılı (<span id="countSuccess">0</span>)</button>
+        <button type="button" class="btn btn-danger btn-sm res-btn" data-tab="failed">Başarısız (<span id="countFailed">0</span>)</button>
       </div>
     </header>
 
     <section class="add-box">
       <div class="add-grid">
-        <input
-          type="text"
-          id="mapsUrlInput"
-          placeholder="Google Maps linki yapıştır (ör. https://maps.app.goo.gl/...)"
-        />
-        <input
-          type="text"
-          id="quickInfoInput"
-          placeholder="Opsiyonel: İşletme adı veya telefon yapıştır"
-        />
+        <input type="text" id="mapsUrlInput" placeholder="Google Maps linki yapıştır (ör. https://maps.app.goo.gl/...)" />
+        <input type="text" id="quickInfoInput" placeholder="İşletme adı veya telefon yapıştır (ör. 0532 111 22 33)" />
         <button type="button" class="btn btn-primary" id="addBtn">Çöz ve Ekle</button>
       </div>
+      <div class="hint" id="resolveInfo" style="color:var(--accent)" aria-live="polite"></div>
       <div class="hint">
-        Link eklendiğinde <code>/api/resolve</code> fonksiyonu kısa linki uzun linke çevirir, işletme adını ve varsa telefon numarasını çıkarır; numara varsa doğrudan <code>https://wa.me/...</code> bağlantısı hazırlar.
+        Tüm İşletmeler sekmesinde link gizli tutulur; yalnızca dükkan adı, <strong>Başla</strong> ve <strong>Sil</strong> butonları görünür. <strong>Başlandı</strong> sekmesinde başlayan kişinin yanında link kopyalama butonu bulunur.
       </div>
     </section>
 
@@ -438,71 +127,292 @@
     <main id="contentArea"></main>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <dialog id="dlg" aria-labelledby="dlgMsg">
+    <form id="dlgForm">
+      <p id="dlgMsg"></p>
+      <input type="text" id="dlgInput" hidden />
+      <div class="dlg-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="dlgNo">Vazgeç</button>
+        <button type="button" class="btn btn-primary btn-sm" id="dlgYes">Evet</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script>
+    const WEBSITE_PROMPT = `Bu Google Maps üzerinden paylaştığım işletmeyi detaylıca analiz et ve bu işletmeye özel, modern, profesyonel ve dikkat çekici bir web sitesi oluştur.
+
+**1. İşletmeyi Tanı ve Analiz Et**
+- Google Maps bağlantısındaki işletmenin adını, konumunu, iletişim bilgilerini, çalışma saatlerini, müşteri yorumlarını, fotoğraflarını ve sunduğu hizmetleri incele.
+- İşletmenin faaliyet alanını ve hedef kitlesini belirle.
+- Web sitesinin tasarımını işletmenin sektörüne, kurumsal kimliğine ve müşteri kitlesine uygun şekilde oluştur.
+- Gerçek olmayan hizmetler, bilgiler veya müşteri yorumları kesinlikle uydurma.
+
+**2. Tasarım ve Kullanıcı Deneyimi**
+- Sade, şık, modern ve premium bir tasarım dili kullan.
+- İlk açılışta ziyaretçinin dikkatini çeken etkileyici bir ana ekran (Hero Section) tasarla.
+- Akıcı ve gözü yormayan animasyonlar, geçiş efektleri ve mikro etkileşimler kullan.
+- Sayfa kaydırıldıkça ortaya çıkan animasyonlar, hover efektleri ve interaktif bileşenler ekle.
+- Modern tipografi, uyumlu renk paleti ve kaliteli görseller kullan.
+- Gereksiz kalabalıktan kaçın. Her bölümün belirli bir amacı olsun.
+
+**3. Web Sitesinde Bulunması Gereken Bölümler**
+- **Ana Sayfa:** İşletmeyi etkileyici şekilde tanıtan bir karşılama alanı.
+- **Hakkımızda:** İşletmenin kimliğini ve müşterilerine sunduğu değeri anlatan bölüm.
+- **Hizmetlerimiz:** İşletmenin sunduğu tüm hizmetleri açıklayıcı metinler ve uygun görsellerle sergile.
+- **Galeri:** İşletmenin gerçek fotoğraflarını kullanarak şık bir görsel alanı oluştur.
+- **Neden Biz?:** İşletmeyi rakiplerinden ayıran özellikleri vurgula.
+- **Müşteri Yorumları:** Yalnızca doğrulanabilir gerçek müşteri yorumlarını kullan.
+- **İletişim:** Telefon, adres, çalışma saatleri, Google Maps konumu ve kolay ulaşılabilir iletişim seçenekleri ekle.
+
+**4. Önemli Özellikler**
+- Web sitesinde kesinlikle fiyatlandırma, fiyat listesi veya ücret bilgisi bulunmasın.
+- Bunun yerine ziyaretçileri iletişime geçmeye teşvik eden butonlar kullan.
+- WhatsApp üzerinden doğrudan iletişim kurulabilsin.
+- Telefon numarasına tıklandığında arama başlatılabilsin.
+- Google Maps üzerinden yol tarifi alınabilsin.
+- Menü ve tüm etkileşimler sorunsuz çalışsın.
+- Mobil, tablet ve masaüstü cihazlarla tamamen uyumlu (responsive) olsun.
+- Sayfa hızlı açılsın ve SEO açısından optimize edilsin.
+
+**5. Tasarım Kalitesi ve Teknik Beklentiler**
+- Hazır şablon kullanılmış hissi vermesin. İşletmeye özel, özgün bir tasarım oluştur.
+- Görsel açıdan sıradan bir işletme sitesi değil, profesyonel bir ajans tarafından hazırlanmış gibi görünsün.
+- Animasyonlar performansı düşürmesin ve kullanıcı deneyimini bozmasın.
+- Mobil cihazlarda da aynı tasarım kalitesi korunsun.
+- Tüm butonları, bağlantıları, menüleri ve etkileşimli alanları test et.
+- Eksik veya bilinmeyen bilgileri uydurmak yerine uygun şekilde belirt veya işletmeye özel içerik üretmeden önce mevcut verileri kullan.
+
+**Son Hedef:**
+
+Ortaya çıkan web sitesi, işletmenin internetteki dijital vitrini olmalı. Ziyaretçi siteye girdiğinde işletmeye güven duymalı, sunulan hizmetleri kolayca anlamalı ve işletmeyle iletişime geçmek istemeli.
+
+Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşteriyi etkileyen, modern ve profesyonel bir dijital deneyim oluştur.`;
+
+    // ===== Veritabanı (Supabase) — boş bırakırsan yerel mod çalışır =====
+    const SUPABASE_URL = "https://hfrrcookktqogegqfbeq.supabase.co";       // örn. https://abcdxyz.supabase.co
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmcnJjb29ra3Rxb2dlZ3FmYmVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzkzMTIsImV4cCI6MjExMjE1NTMxMn0.Q8vTWXt7PT5vxQf-iAs4eFEsWzBNmrgJzaBae79Y6Uc";  // Project Settings > API > anon public key
+    // ====================================================================
+
+    const DB_ON = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+    const POLL_MS = 4000;
     const RESOLVE_ENDPOINT = "/api/resolve";
-    const STORAGE_KEY = "taha_tamer_isletmeler_v3";
-    const CHANNEL_NAME = "taha_tamer_isletmeler_channel";
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const STORAGE_KEY = "taha_tamer_isletmeler_v4";
+    const USER_KEY = "taha_tamer_user", TAB_KEY = "taha_tamer_tab";
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("taha_tamer_isletmeler_channel") : null;
+    const $ = (id) => document.getElementById(id);
+    const TABS = ["all", "in_progress", "completed", "contacts", "success", "failed"];
+    const FINISHED = ["completed", "success", "failed"];
 
     let state = {
-      activeUser: "Taha",
-      activeTab: "all",
+      activeUser: localStorage.getItem(USER_KEY) === "Tamer" ? "Tamer" : "Taha",
+      activeTab: TABS.includes(localStorage.getItem(TAB_KEY)) ? localStorage.getItem(TAB_KEY) : "all",
       isResolving: false,
-      items: loadItems()
+      loading: DB_ON,
+      items: DB_ON ? [] : loadLocal()
     };
 
-    function loadItems() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+    function loadLocal() {
+      try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(p) ? p : []; }
+      catch { return []; }
     }
-
-    function saveItems(broadcast = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-      if (broadcast && channel) {
-        channel.postMessage({ type: "sync", items: state.items });
-      }
+    function persistLocal() {
+      if (DB_ON) return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); }
+      catch { showToast("Kaydedilemedi: tarayıcı depolaması dolu olabilir."); }
+      if (channel) channel.postMessage({ type: "sync", items: state.items });
     }
-
-    if (channel) {
-      channel.onmessage = (event) => {
-        if (event.data && event.data.type === "sync" && Array.isArray(event.data.items)) {
-          state.items = event.data.items;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    if (!DB_ON) {
+      if (channel) channel.onmessage = (e) => {
+        if (e.data && e.data.type === "sync" && Array.isArray(e.data.items)) {
+          state.items = e.data.items;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); } catch {}
           renderAll();
         }
       };
+      addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY && e.newValue) { try { state.items = JSON.parse(e.newValue); renderAll(); } catch {} }
+      });
     }
 
-    window.addEventListener("storage", (event) => {
-      if (event.key === STORAGE_KEY && event.newValue) {
-        try {
-          state.items = JSON.parse(event.newValue);
-          renderAll();
-        } catch {}
+    const TABLE = () => `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/businesses`;
+    const toRow = (it) => { const { id, status, ...data } = it; return { id, status, data }; };
+    const fromRow = (r) => ({ ...(r.data || {}), id: r.id, status: r.status });
+
+    async function dbReq(url, opt = {}) {
+      const r = await fetch(url, {
+        ...opt,
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          ...(SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
+          "Content-Type": "application/json",
+          ...(opt.headers || {})
+        },
+        signal: AbortSignal.timeout(8000)
+      });
+      const text = await r.text();
+      if (!r.ok) throw new Error(text || r.status);
+      return text ? JSON.parse(text) : [];
+    }
+    const dbFetchAll = () => dbReq(`${TABLE()}?select=*&order=created_at.desc.nullslast`);
+    const dbInsert = (it) => dbReq(TABLE(), { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(toRow(it)) });
+    const dbDelete = (id) => dbReq(`${TABLE()}?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+    const dbUpdate = (it, from) => dbReq(
+      `${TABLE()}?id=eq.${encodeURIComponent(it.id)}${from ? `&status=eq.${from}` : ""}`,
+      { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: it.status, data: toRow(it).data }) }
+    );
+
+    let writes = 0;
+    async function withWrite(fn) { writes++; try { return await fn(); } finally { writes--; } }
+
+    let rt = null, rtOk = false, restOk = DB_ON, lastRefresh = 0, migrateChecked = false;
+    const clientId = Math.random().toString(36).slice(2);
+
+    function setDb(ok) {
+      restOk = ok;
+      $("apiDot").classList.toggle("off", !ok);
+      $("syncStatusText").textContent = !DB_ON
+        ? "Yerel mod: veritabanı ayarlanmadı · kayıt bu tarayıcıda tutulur"
+        : !ok ? "Veritabanına ulaşılamıyor, yeniden deniyor..."
+        : rtOk ? "Veritabanı bağlı · canlı senkron" : "Veritabanı bağlı · periyodik senkron";
+    }
+
+    async function refresh() {
+      if (!DB_ON || writes > 0) return;
+      try {
+        const rows = await dbFetchAll();
+        if (writes > 0) return;
+        state.items = rows.map(fromRow);
+        state.loading = false;
+        lastRefresh = Date.now();
+        setDb(true);
+        renderAll();
+        if (!migrateChecked) { migrateChecked = true; maybeMigrate(); }
+      } catch {
+        state.loading = false;
+        setDb(false);
+        renderAll();
       }
-    });
+    }
+
+    async function maybeMigrate() {
+      const local = loadLocal();
+      if (!local.length || localStorage.getItem("tt_migrated")) return;
+      const missing = local.filter((l) => l && l.id && !findItem(l.id));
+      if (!missing.length) { localStorage.setItem("tt_migrated", "1"); return; }
+      const ok = await askConfirm(`Bu tarayıcıda ${missing.length} eski yerel kayıt var. Veritabanına aktarılsın mı?`);
+      localStorage.setItem("tt_migrated", "1");
+      if (!ok) return;
+      try {
+        await withWrite(() => dbReq(`${TABLE()}?on_conflict=id`, { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(missing.map(toRow)) }));
+        await refresh();
+        showToast(`${missing.length} kayıt aktarıldı.`);
+      } catch { localStorage.removeItem("tt_migrated"); showToast("Aktarılamadı, sayfayı yenileyip tekrar dene."); }
+    }
+
+    function onRemoteChange(p) {
+      if (p.eventType === "DELETE") {
+        const id = p.old && p.old.id;
+        state.items = state.items.filter((x) => x.id !== id);
+        renderAll();
+        return;
+      }
+      const item = fromRow(p.new);
+      const i = state.items.findIndex((x) => x.id === item.id);
+      const prevStatus = i >= 0 ? state.items[i].status : null;
+      if (i >= 0) state.items[i] = item; else state.items.unshift(item);
+      renderAll();
+
+      const who = item.updatedBy;
+      if (!who || who === state.activeUser || (prevStatus === item.status && i >= 0)) return;
+      const msgs = {
+        pending: i < 0 ? `${who} yeni işletme ekledi: ${item.name}` : `${who} "${item.name}" işini iptal etti`,
+        in_progress: `${who} "${item.name}" işine başladı`,
+        completed: `${who} "${item.name}" işini bitirdi`,
+        success: `${who} "${item.name}" başarılı oldu`,
+        failed: `${who} "${item.name}" başarısız oldu`
+      };
+      if (msgs[item.status]) showToast(msgs[item.status]);
+    }
+
+    function trackPresence() {
+      if (rt && rtOk) Promise.resolve(rt.track({ user: state.activeUser })).catch(() => {});
+    }
+    function renderPresence() {
+      if (!rt) return;
+      const names = [...new Set(Object.values(rt.presenceState()).flat().map((x) => x.user).filter(Boolean))];
+      $("presenceText").textContent = names.length ? " · Çevrimiçi: " + names.join(", ") : "";
+    }
+
+    function startRealtime() {
+      if (!DB_ON) return;
+      if (!window.supabase) { showToast("Canlı bağlantı yüklenemedi, periyodik senkron kullanılıyor."); return; }
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      rt = client.channel("panel", { config: { presence: { key: clientId } } })
+        .on("postgres_changes", { event: "*", schema: "public", table: "businesses" }, onRemoteChange)
+        .on("presence", { event: "sync" }, renderPresence)
+        .subscribe((status) => {
+          rtOk = status === "SUBSCRIBED";
+          setDb(restOk);
+          if (rtOk) { trackPresence(); refresh(); }
+          else $("presenceText").textContent = "";
+        });
+    }
+
+    if (DB_ON) {
+      setInterval(() => { if (!document.hidden && !(rtOk && Date.now() - lastRefresh < 30000)) refresh(); }, POLL_MS);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    }
 
     function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
+      const t = $("toast");
+      t.textContent = msg; t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+    const findItem = (id) => state.items.find((x) => x.id === id);
+    const touch = (item) => { item.updatedAt = Date.now(); item.updatedBy = state.activeUser; };
+    const fmtMoney = (n) => Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺";
+
+    function openDialog(msg, withInput, def, yesText) {
+      return new Promise((resolve) => {
+        const d = $("dlg"), inp = $("dlgInput");
+        $("dlgMsg").textContent = msg;
+        inp.hidden = !withInput; inp.value = def || "";
+        $("dlgYes").textContent = yesText || "Evet";
+        const cancelVal = withInput ? null : false;
+        const yes = () => { d.close(); resolve(withInput ? inp.value : true); };
+        $("dlgForm").onsubmit = (e) => e.preventDefault();
+        $("dlgYes").onclick = yes;
+        inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); yes(); } };
+        $("dlgNo").onclick = () => { d.close(); resolve(cancelVal); };
+        d.oncancel = () => resolve(cancelVal);
+        d.showModal();
+        if (withInput) { inp.focus(); inp.select(); } else $("dlgYes").focus();
+      });
+    }
+    const askConfirm = (msg) => openDialog(msg, false, "", "Evet");
+    const askPrompt = (msg, def, yes) => openDialog(msg, true, def, yes || "Tamam");
+
+    function copyText(text, label = "Kopyalandı") {
+      if (!text) { showToast("Kopyalanacak veri yok."); return; }
+      const fallback = () => {
+        const t = document.createElement("textarea");
+        t.value = text; document.body.append(t); t.select();
+        const ok = document.execCommand("copy"); t.remove();
+        showToast(ok ? label : "Kopyalama başarısız.");
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast(label), fallback);
+      else fallback();
     }
 
-    function normalizeUrl(rawUrl) {
-      const trimmed = (rawUrl || "").trim();
-      if (!trimmed) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "https://" + trimmed;
+    function normalizeUrl(raw) {
+      const t = (raw || "").trim();
+      if (!t) return "";
+      return /^https?:\/\//i.test(t) ? t : "https://" + t;
     }
+    const linkKey = (u) => (u || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
 
     function normalizePhoneToTr(digits) {
       let d = (digits || "").replace(/\D/g, "");
@@ -512,440 +422,410 @@
       if (d.length >= 10 && d.length <= 15) return d;
       return "";
     }
-
     function extractPhone(text) {
       if (!text) return "";
-      const decoded = (() => {
-        try {
-          return decodeURIComponent(text);
-        } catch {
-          return text;
-        }
-      })();
-
-      const candidates = decoded.match(/(?:tel:)?\+?\d[\d\s\-().]{7,18}\d/g) || [];
-      for (const raw of candidates) {
-        const normalized = normalizePhoneToTr(raw.replace(/^tel:/i, ""));
-        if (normalized) return normalized;
+      for (const raw of String(text).match(/\+?\d[\d\s\-().]{7,18}\d/g) || []) {
+        const n = normalizePhoneToTr(raw);
+        if (n) return n;
       }
-
-      const blocks = decoded.match(/\d{10,13}/g) || [];
-      for (const blk of blocks) {
-        if (/^(?:36|37|38|39|40|41|42)\d{7,}$/.test(blk) && !blk.startsWith("905")) continue;
-        const normalized = normalizePhoneToTr(blk);
-        if (normalized) return normalized;
-      }
-
       return "";
+    }
+    const buildWhatsAppUrl = (phone) => { const n = normalizePhoneToTr(phone); return n ? `https://wa.me/${n}` : ""; };
+
+    function parseAmount(raw) {
+      let s = String(raw || "").replace(/[₺\sA-Za-z]/g, "");
+      if (!s) return NaN;
+      if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+      const n = Number(s);
+      return isFinite(n) && n >= 0 ? n : NaN;
     }
 
     function extractNameFromUrl(urlStr) {
-      if (!urlStr) return "";
       try {
         const u = new URL(urlStr);
-        const qParam = u.searchParams.get("query") || u.searchParams.get("q") || "";
-        if (qParam && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(qParam.trim())) {
-          return decodeURIComponent(qParam.replace(/\+/g, " ")).trim();
-        }
-        const path = decodeURIComponent(u.pathname || "");
-        const placeMatch = path.match(/\/maps\/place\/([^/]+)/i);
-        if (placeMatch && placeMatch[1] && !placeMatch[1].startsWith("@")) {
-          return placeMatch[1].replace(/\+/g, " ").trim();
-        }
+        const q = u.searchParams.get("query") || u.searchParams.get("q") || "";
+        if (q && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(q.trim())) return q.replace(/\+/g, " ").trim();
+        const m = decodeURIComponent(u.pathname || "").match(/\/maps\/place\/([^/]+)/i);
+        if (m && m[1] && !m[1].startsWith("@")) return m[1].replace(/\+/g, " ").trim();
       } catch {}
       return "";
     }
-
     async function resolveViaBackend(url) {
       try {
-        const res = await fetch(RESOLVE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url })
-        });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch {
-        return null;
+        const res = await fetch(RESOLVE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+        return res.ok ? await res.json() : null;
+      } catch { return null; }
+    }
+
+    const STATUS_LABEL = { pending: "Bekliyor", in_progress: "Başlandı", completed: "Bitti", success: "Başarılı", failed: "Başarısız" };
+    const statusLabel = (s) => STATUS_LABEL[s] || s;
+
+    async function addRecord(item) {
+      if (DB_ON) await withWrite(() => dbInsert(item));
+      state.items.unshift(item);
+      persistLocal();
+    }
+
+    async function transition(id, from, mutate) {
+      const cur = findItem(id);
+      if (!cur || (from && cur.status !== from)) { showToast("Kayıt az önce değişti, liste yenilendi."); await refresh(); renderAll(); return false; }
+      const next = { ...cur }; mutate(next); touch(next);
+      if (DB_ON) {
+        try {
+          const rows = await withWrite(() => dbUpdate(next, from));
+          if (!rows.length) { showToast("Kayıt az önce başkası tarafından değiştirildi."); await refresh(); return false; }
+        } catch { showToast("Veritabanına yazılamadı, tekrar dene."); return false; }
       }
-    }
-
-    function buildWhatsAppUrl(phone) {
-      const normalized = normalizePhoneToTr(phone);
-      if (!normalized) return "";
-      return `https://wa.me/${normalized}`;
-    }
-
-    function statusLabel(status) {
-      if (status === "in_progress") return "Başlandı";
-      if (status === "completed") return "Bitti";
-      return "Bekliyor";
+      Object.assign(findItem(id) || cur, next);
+      persistLocal(); renderAll();
+      return true;
     }
 
     async function handleAddItem() {
       if (state.isResolving) return;
-
-      const urlInput = document.getElementById("mapsUrlInput");
-      const infoInput = document.getElementById("quickInfoInput");
-      const addBtn = document.getElementById("addBtn");
-
+      const urlInput = $("mapsUrlInput"), infoInput = $("quickInfoInput"), addBtn = $("addBtn");
       const rawUrl = normalizeUrl(urlInput.value);
       const extraInfo = infoInput.value.trim();
+      if (!rawUrl) { showToast("Önce bir Google Maps linki gir."); urlInput.focus(); return; }
 
-      if (!rawUrl) {
-        showToast("Önce bir Google Maps linki gir.");
-        urlInput.focus();
-        return;
-      }
+      const isDup = (u) => state.items.some((i) => linkKey(i.mapsUrl) === linkKey(u) || linkKey(i.resolvedUrl) === linkKey(u));
+      if (isDup(rawUrl)) { showToast("Bu link zaten listede mevcut!"); return; }
 
-      const duplicate = state.items.find(
-        (item) =>
-          item.mapsUrl.toLowerCase() === rawUrl.toLowerCase() ||
-          (item.resolvedUrl && item.resolvedUrl.toLowerCase() === rawUrl.toLowerCase())
-      );
-      if (duplicate) {
-        showToast("Bu link zaten listede mevcut!");
-        return;
-      }
+      state.isResolving = true; addBtn.disabled = true; addBtn.textContent = "Çözümleniyor...";
+      try {
+        const backendData = await getResolved(rawUrl);
+        const finalUrl = (backendData && backendData.resolvedUrl) || rawUrl;
+        if (isDup(finalUrl)) { showToast("Bu link zaten listede mevcut!"); return; }
 
-      state.isResolving = true;
-      addBtn.disabled = true;
-      addBtn.textContent = "Çözümleniyor...";
-
-      const backendData = await resolveViaBackend(rawUrl);
-      const finalUrl = (backendData && backendData.resolvedUrl) || rawUrl;
-
-      const phoneFromInfo = extractPhone(extraInfo);
-      const phoneFromUrl = extractPhone(finalUrl);
-      const phoneFromSnippet = backendData && backendData.snippet ? extractPhone(backendData.snippet) : "";
-      const phone = phoneFromInfo || phoneFromUrl || phoneFromSnippet;
-
-      let name = "";
-      if (extraInfo) {
-        const withoutPhone = extraInfo.replace(/(\+?\d[\d\s\-()]{7,18}\d)/g, " ").replace(/\s+/g, " ").trim();
-        if (withoutPhone && !/^https?:\/\//i.test(withoutPhone)) {
-          name = withoutPhone;
+        const phone = extractPhone(extraInfo) || extractPhone(backendData && backendData.phone);
+        let name = "";
+        if (extraInfo) {
+          const rest = extraInfo.replace(/\+?\d[\d\s\-().]{7,18}\d/g, " ").replace(/\s+/g, " ").trim();
+          if (rest && !/^https?:\/\//i.test(rest)) name = rest;
         }
-      }
-      if (!name && backendData && backendData.name) {
-        name = backendData.name;
-      }
-      if (!name) {
-        name = extractNameFromUrl(finalUrl);
-      }
-      if (!name) {
-        name = "İsimsiz İşletme";
-      }
+        name = name || (backendData && backendData.name) || extractNameFromUrl(finalUrl) || "İsimsiz İşletme";
 
-      const newItem = {
-        id: "biz_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        mapsUrl: rawUrl,
-        resolvedUrl: finalUrl,
-        name,
-        phone,
-        status: "pending",
-        startedBy: null,
-        completedBy: null,
-        addedBy: state.activeUser
-      };
-
-      state.items.unshift(newItem);
-      saveItems(true);
-
-      urlInput.value = "";
-      infoInput.value = "";
-      state.isResolving = false;
-      addBtn.disabled = false;
-      addBtn.textContent = "Çöz ve Ekle";
-
-      renderAll();
-      showToast(`${newItem.name} eklendi.`);
+        const item = {
+          id: "biz_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          mapsUrl: rawUrl, resolvedUrl: finalUrl, websiteUrl: "", name, phone,
+          status: "pending", startedBy: null, completedBy: null,
+          addedBy: state.activeUser, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: state.activeUser
+        };
+        try { await addRecord(item); } catch { showToast("Veritabanına yazılamadı, tekrar dene."); return; }
+        urlInput.value = ""; infoInput.value = ""; $("resolveInfo").textContent = "";
+        renderAll(); showToast(`${item.name} eklendi.`);
+      } finally {
+        state.isResolving = false; addBtn.disabled = false; addBtn.textContent = "Çöz ve Ekle";
+      }
     }
 
-    function setItemStatus(id, nextStatus) {
-      const item = state.items.find((x) => x.id === id);
+    async function startItem(id) {
+      const item = findItem(id);
       if (!item) return;
-
-      item.status = nextStatus;
-      if (nextStatus === "in_progress") {
-        item.startedBy = state.activeUser;
-      } else if (nextStatus === "completed") {
-        if (!item.startedBy) item.startedBy = state.activeUser;
-        item.completedBy = state.activeUser;
-      } else if (nextStatus === "pending") {
-        item.startedBy = null;
-        item.completedBy = null;
-      }
-
-      saveItems(true);
-      renderAll();
-      showToast(`"${item.name}" → ${statusLabel(nextStatus)}`);
+      if (item.status !== "pending") { showToast(`Bu iş zaten ${item.startedBy || "birisi"} tarafından alınmış.`); renderAll(); return; }
+      if (!(await askConfirm(`"${item.name}" işletmesine (${state.activeUser} olarak) başlamak istediğine emin misin?`))) return;
+      const me = state.activeUser;
+      if (await transition(id, "pending", (n) => { n.status = "in_progress"; n.startedBy = me; n.completedBy = null; }))
+        showToast(`"${item.name}" için ${me} başladı.`);
     }
 
-    function updateItemFields(id, newName, newPhone) {
-      const item = state.items.find((x) => x.id === id);
+    async function cancelItemToPending(id) {
+      const item = findItem(id);
       if (!item) return;
-
-      const cleanPhone = extractPhone(newPhone) || normalizePhoneToTr(newPhone) || (newPhone || "").replace(/\D/g, "");
-      item.name = (newName || "").trim() || "İsimsiz İşletme";
-      item.phone = cleanPhone;
-
-      saveItems(true);
-      renderAll();
-      showToast("Bilgiler güncellendi.");
+      const other = item.startedBy && item.startedBy !== state.activeUser ? `\n\nDikkat: bu işe ${item.startedBy} başlamıştı.` : "";
+      if (!(await askConfirm(`"${item.name}" işini iptal edip başlanmamış (Bekliyor) hale getirmek istediğine emin misin?${other}`))) return;
+      if (await transition(id, "in_progress", (n) => { n.status = "pending"; n.startedBy = null; n.completedBy = null; }))
+        showToast(`"${item.name}" başlanmamış hale getirildi.`);
     }
 
-    function deleteItem(id) {
+    async function completeItemWithSite(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" işini bitirmek istediğine emin misin?`))) return;
+      const input = await askPrompt("Bitirmek için yapılan web sitesinin linkini gir:", item.websiteUrl || "https://");
+      if (input === null) return;
+      const site = normalizeUrl(input);
+      if (!site || !/^https?:\/\/.+\..+/i.test(site)) { showToast("Geçerli bir web sitesi linki girmelisin."); return; }
+      const me = state.activeUser;
+      if (await transition(id, "in_progress", (n) => { n.websiteUrl = site; n.status = "completed"; n.startedBy = n.startedBy || me; n.completedBy = me; }))
+        showToast(`"${item.name}" tamamlandı ve listelere eklendi.`);
+    }
+
+    async function deleteItem(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" kaydını ve linkini tamamen silmek istediğine emin misin?`))) return;
+      if (DB_ON) {
+        try { await withWrite(() => dbDelete(id)); } catch { showToast("Veritabanına yazılamadı, tekrar dene."); return; }
+      }
       state.items = state.items.filter((x) => x.id !== id);
-      saveItems(true);
-      renderAll();
-      showToast("Kayıt silindi.");
+      persistLocal(); renderAll(); showToast("Kayıt silindi.");
     }
 
-    function copyText(text, label = "Kopyalandı") {
-      if (!text) {
-        showToast("Kopyalanacak veri yok.");
-        return;
-      }
-      navigator.clipboard?.writeText(text).then(
-        () => showToast(label),
-        () => showToast("Kopyalama başarısız.")
-      );
+    async function updateContactPhone(id, newPhone) {
+      const phone = extractPhone(newPhone) || normalizePhoneToTr(newPhone);
+      if (await transition(id, null, (n) => { n.phone = phone; }))
+        showToast(phone ? "WhatsApp linki güncellendi." : "Geçerli bir telefon numarası girilmedi.");
+    }
+
+    async function markSuccess(id) {
+      const item = findItem(id);
+      if (!item) return;
+      const raw = await askPrompt(`"${item.name}" başarılı oldu. Satılan miktar kaç ₺?`, "", "Kaydet");
+      if (raw === null) return;
+      const amount = parseAmount(raw);
+      if (isNaN(amount)) { showToast("Geçerli bir miktar gir (ör. 5000 veya 1.500,50)."); return; }
+      const me = state.activeUser;
+      if (await transition(id, "completed", (n) => { n.status = "success"; n.saleAmount = amount; n.resultBy = me; n.resultAt = Date.now(); }))
+        showToast(`"${item.name}" başarılı: ${fmtMoney(amount)} olarak kaydedildi.`);
+    }
+
+    async function markFailed(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" başarısız olarak işaretlensin mi? İletişim listesinden kalkar.`))) return;
+      const me = state.activeUser;
+      if (await transition(id, "completed", (n) => { n.status = "failed"; n.saleAmount = null; n.resultBy = me; n.resultAt = Date.now(); }))
+        showToast(`"${item.name}" başarısız olarak kaydedildi.`);
+    }
+
+    async function undoResult(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" sonucu geri alınıp İletişim Listesi'ne dönsün mü?`))) return;
+      if (await transition(id, item.status, (n) => { n.status = "completed"; n.saleAmount = null; n.resultBy = null; n.resultAt = null; }))
+        showToast("İletişim listesine geri alındı.");
     }
 
     function renderCounts() {
-      const allCount = state.items.length;
-      const progressCount = state.items.filter((x) => x.status === "in_progress").length;
-      const completedItems = state.items.filter((x) => x.status === "completed");
-
-      document.getElementById("countAll").textContent = allCount;
-      document.getElementById("countProgress").textContent = progressCount;
-      document.getElementById("countCompleted").textContent = completedItems.length;
-      document.getElementById("countContacts").textContent = completedItems.length;
+      const c = (f) => state.items.filter(f).length;
+      $("countAll").textContent = c((x) => !FINISHED.includes(x.status));
+      $("countProgress").textContent = c((x) => x.status === "in_progress");
+      $("countCompleted").textContent = c((x) => FINISHED.includes(x.status));
+      $("countContacts").textContent = c((x) => x.status === "completed");
+      $("countSuccess").textContent = c((x) => x.status === "success");
+      $("countFailed").textContent = c((x) => x.status === "failed");
     }
 
-    function renderCard(item) {
-      const waUrl = buildWhatsAppUrl(item.phone);
-      const displayUrl = item.resolvedUrl || item.mapsUrl;
-      const ownerBadge = item.startedBy
-        ? `<span class="badge">${item.startedBy} başladı</span>`
-        : `<span class="badge">Ekleyen: ${item.addedBy}</span>`;
-
+    function renderAllTabCard(item) {
+      const owner = item.startedBy ? `<span class="badge badge-${escapeAttr(item.startedBy)}">${escapeHtml(item.startedBy)} başladı</span>` : "";
       return `
-        <article class="card status-${item.status}" data-id="${item.id}">
+        <article class="card status-${item.status}" data-id="${escapeAttr(item.id)}">
+          <div class="card-top">
+            <div class="biz-title">${escapeHtml(item.name)}</div>
+            <div class="badges"><span class="badge badge-${item.status}">${statusLabel(item.status)}</span>${owner}</div>
+          </div>
+          <div class="card-actions">
+            ${item.status === "pending" ? `<button type="button" class="btn btn-warn btn-sm btn-start">Başla</button>` : ""}
+            <button type="button" class="btn btn-danger btn-sm btn-delete">Sil</button>
+          </div>
+        </article>`;
+    }
+
+    function renderInProgressCard(item) {
+      const link = item.resolvedUrl || item.mapsUrl, who = item.startedBy || state.activeUser;
+      return `
+        <article class="card status-in_progress" data-id="${escapeAttr(item.id)}">
           <div class="card-top">
             <div class="biz-title">${escapeHtml(item.name)}</div>
             <div class="badges">
-              <span class="badge badge-${item.status}">${statusLabel(item.status)}</span>
-              ${ownerBadge}
+              <span class="badge badge-in_progress">Başlandı</span>
+              <span class="badge badge-${escapeAttr(who)}">${escapeHtml(who)}</span>
+              <button type="button" class="btn btn-ghost btn-sm btn-copy-single" data-url="${escapeAttr(link)}">Linki Kopyala</button>
             </div>
           </div>
-
-          <div class="url-line">
-            <a href="${escapeAttr(displayUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayUrl)}</a>
-          </div>
-
-          <div class="field-row">
-            <input type="text" class="edit-name" value="${escapeAttr(item.name)}" placeholder="İşletme adı" />
-            <input type="text" class="edit-phone" value="${escapeAttr(item.phone)}" placeholder="Telefon (ör. 0532...)" />
-          </div>
-
           <div class="card-actions">
-            <button type="button" class="btn btn-ghost btn-sm btn-save-meta">Kaydet</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-status" data-status="pending">Bekliyor</button>
-            <button type="button" class="btn btn-warn btn-sm btn-status" data-status="in_progress">Başlandı</button>
-            <button type="button" class="btn btn-done btn-sm btn-status" data-status="completed">Bitti</button>
-            ${
-              waUrl
-                ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>`
-                : `<button type="button" class="btn btn-ghost btn-sm" disabled>Numara Yok</button>`
-            }
+            <button type="button" class="btn btn-done btn-sm btn-complete">Bitir</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-cancel-start">İptal Et</button>
             <button type="button" class="btn btn-danger btn-sm btn-delete">Sil</button>
           </div>
-        </article>
-      `;
+        </article>`;
     }
 
     function renderCompletedList(items) {
-      if (!items.length) {
-        return `<div class="empty">Henüz biten işletme yok. Bir işletmeyi <strong>Bitti</strong> yaptığında linki burada listelenir.</div>`;
-      }
-
+      if (!items.length) return `<div class="empty">Henüz biten işletme yok. <strong>Başlandı</strong> sekmesinden <strong>Bitir</strong> deyip site linkini girdiğinde burada listelenir.</div>`;
       return `
         <div class="list-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <strong>Biten İşletmeler (${items.length})</strong>
-            <button type="button" class="btn btn-primary btn-sm" id="copyAllCompletedBtn">Tüm Biten Linkleri Kopyala</button>
+            <button type="button" class="btn btn-primary btn-sm" id="copyAllCompletedBtn">Tüm Biten Site Linklerini Kopyala</button>
           </div>
-          ${items
-            .map((item) => {
-              const linkToUse = item.resolvedUrl || item.mapsUrl;
-              const waUrl = buildWhatsAppUrl(item.phone);
-              return `
-                <div class="list-item" data-id="${item.id}">
-                  <div>
-                    <div style="font-weight:700;">${escapeHtml(item.name)} <span class="badge badge-completed">${escapeHtml(item.completedBy || item.startedBy || "")}</span></div>
-                    <div class="url-line"><a href="${escapeAttr(linkToUse)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkToUse)}</a></div>
-                  </div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${waUrl ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>` : ""}
-                    <button type="button" class="btn btn-ghost btn-sm btn-copy-single" data-url="${escapeAttr(linkToUse)}">Linki Kopyala</button>
-                    <button type="button" class="btn btn-warn btn-sm btn-status" data-status="in_progress">Geri Al</button>
-                  </div>
+          ${items.map((item) => {
+            const site = item.websiteUrl || item.resolvedUrl || item.mapsUrl, who = item.completedBy || item.startedBy || "";
+            const res = item.status === "completed" ? "" : `<span class="badge badge-${item.status}">${statusLabel(item.status)}</span>`;
+            return `
+              <div class="list-item" data-id="${escapeAttr(item.id)}">
+                <div>
+                  <div style="font-weight:700;">${escapeHtml(item.name)} <span class="badge badge-${escapeAttr(who)}">${escapeHtml(who)}</span> ${res}</div>
+                  <div class="url-line"><a href="${escapeAttr(site)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site)}</a></div>
                 </div>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm btn-copy-single" data-url="${escapeAttr(site)}">Site Linkini Kopyala</button>
+                  <button type="button" class="btn btn-danger btn-sm btn-delete">Sil</button>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>`;
     }
 
     function renderContactsList(items) {
-      if (!items.length) {
-        return `<div class="empty">İletişim listesi şu an boş. İşlemi <strong>Bitti</strong> olan işletmeler otomatik olarak buraya düşer.</div>`;
-      }
-
+      if (!items.length) return `<div class="empty">İletişim listesi şu an boş. İşlemi <strong>Bitti</strong> olan işletmeler otomatik olarak buraya düşer.</div>`;
       return `
         <div class="cards">
-          ${items
-            .map((item) => {
-              const waUrl = buildWhatsAppUrl(item.phone);
-              return `
-                <article class="card status-completed" data-id="${item.id}">
-                  <div class="card-top">
-                    <div class="biz-title">${escapeHtml(item.name)}</div>
-                    <span class="badge badge-completed">Bitti</span>
-                  </div>
-                  <div class="field-row">
-                    <input type="text" class="edit-name" value="${escapeAttr(item.name)}" placeholder="İşletme adı" />
-                    <input type="text" class="edit-phone" value="${escapeAttr(item.phone)}" placeholder="Telefon (0532...)" />
-                  </div>
-                  <div class="card-actions">
-                    <button type="button" class="btn btn-ghost btn-sm btn-save-meta">Numarayı Kaydet</button>
-                    ${
-                      waUrl
-                        ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'a Git</a>`
-                        : `<span class="badge badge-pending">Numara girilmemiş</span>`
-                    }
-                  </div>
-                </article>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
+          ${items.map((item) => {
+            const waUrl = buildWhatsAppUrl(item.phone);
+            const site = item.websiteUrl || item.resolvedUrl || item.mapsUrl;
+            return `
+            <article class="card status-completed" data-id="${escapeAttr(item.id)}">
+              <div class="card-top">
+                <div class="biz-title">${escapeHtml(item.name)}</div>
+                <span class="badge badge-completed">Bitti</span>
+              </div>
+              ${site ? `<div class="url-line"><a href="${escapeAttr(site)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site)}</a></div>` : ""}
+              ${
+                waUrl
+                  ? `<div class="url-line"><a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(waUrl)}</a></div>`
+                  : `<div style="font-size:.82rem;color:var(--muted);">Numara bulunamadı</div>`
+              }
+              <div class="card-actions">
+                ${
+                  waUrl
+                    ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'tan Yaz</a>`
+                    : `<button type="button" class="btn btn-ghost btn-sm btn-set-phone">Numara Ekle</button>`
+                }
+                <button type="button" class="btn btn-done btn-sm btn-success">Başarılı</button>
+                <button type="button" class="btn btn-danger btn-sm btn-fail">Başarısız</button>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function resultRows(items, ok) {
+      if (!items.length) return `<div class="empty">${ok ? "Henüz başarılı işlem yok." : "Henüz başarısız işlem yok."}</div>`;
+      return `<div class="list-box">${items.map((item) => `
+        <div class="list-item" data-id="${escapeAttr(item.id)}">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(item.name)} ${item.resultBy ? `<span class="badge badge-${escapeAttr(item.resultBy)}">${escapeHtml(item.resultBy)}</span>` : ""}</div>
+            ${ok ? `<div style="font-size:.9rem;color:#86efac;font-weight:600;">Satılan: ${fmtMoney(item.saleAmount)}</div>` : ""}
+            ${item.websiteUrl ? `<div class="url-line"><a href="${escapeAttr(item.websiteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.websiteUrl)}</a></div>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost btn-sm btn-undo">Geri Al</button>
+            <button type="button" class="btn btn-danger btn-sm btn-delete">Sil</button>
+          </div>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderResultTab(ok) {
+      const list = state.items.filter((x) => x.status === (ok ? "success" : "failed"));
+      const total = list.reduce((s, x) => s + (Number(x.saleAmount) || 0), 0);
+      const sum = ok
+        ? `<div class="sum"><div><b>${list.length}</b><span>Başarılı işlem</span></div><div><b>${fmtMoney(total)}</b><span>Toplam satış</span></div></div>`
+        : `<div class="sum"><div><b>${list.length}</b><span>Başarısız işlem</span></div></div>`;
+      return sum + resultRows(list, ok);
     }
 
     function renderAll() {
       renderCounts();
-      const main = document.getElementById("contentArea");
-      const tab = state.activeTab;
+      const main = $("contentArea"), tab = state.activeTab, items = state.items;
+      if (state.loading) { main.innerHTML = `<div class="empty">Veritabanından yükleniyor...</div>`; return; }
 
       if (tab === "all") {
-        if (!state.items.length) {
-          main.innerHTML = `<div class="empty">Henüz işletme eklenmedi. Yukarıdan Google Maps linki yapıştırarak başlayabilirsin.</div>`;
-          return;
-        }
-        main.innerHTML = `<div class="cards">${state.items.map(renderCard).join("")}</div>`;
-        return;
-      }
-
-      if (tab === "in_progress") {
-        const list = state.items.filter((x) => x.status === "in_progress");
-        if (!list.length) {
-          main.innerHTML = `<div class="empty">Şu an <strong>Başlandı</strong> durumunda işletme yok.</div>`;
-          return;
-        }
-        main.innerHTML = `<div class="cards">${list.map(renderCard).join("")}</div>`;
-        return;
-      }
-
-      if (tab === "completed") {
-        const list = state.items.filter((x) => x.status === "completed");
-        main.innerHTML = renderCompletedList(list);
-        const copyAllBtn = document.getElementById("copyAllCompletedBtn");
-        if (copyAllBtn) {
-          copyAllBtn.addEventListener("click", () => {
-            const text = list.map((x) => `${x.name} - ${x.resolvedUrl || x.mapsUrl}`).join("\n");
-            copyText(text, "Tüm biten linkler kopyalandı.");
-          });
-        }
-        return;
-      }
-
-      if (tab === "contacts") {
-        const list = state.items.filter((x) => x.status === "completed");
-        main.innerHTML = renderContactsList(list);
+        const open = items.filter((x) => !FINISHED.includes(x.status));
+        main.innerHTML = open.length
+          ? `<div class="cards">${open.map(renderAllTabCard).join("")}</div>`
+          : `<div class="empty">Henüz işletme eklenmedi. Yukarıdan Google Maps linki yapıştırarak başlayabilirsin.</div>`;
+      } else if (tab === "in_progress") {
+        const l = items.filter((x) => x.status === "in_progress");
+        main.innerHTML = l.length ? `<div class="cards">${l.map(renderInProgressCard).join("")}</div>` : `<div class="empty">Şu an <strong>Başlandı</strong> durumunda işletme yok.</div>`;
+      } else if (tab === "completed") {
+        main.innerHTML = renderCompletedList(items.filter((x) => FINISHED.includes(x.status)));
+      } else if (tab === "contacts") {
+        main.innerHTML = renderContactsList(items.filter((x) => x.status === "completed"));
+      } else if (tab === "success" || tab === "failed") {
+        main.innerHTML = renderResultTab(tab === "success");
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g, "&#39;"); }
+
+    const syncUserButtons = () => document.querySelectorAll(".user-btn").forEach((b) => b.classList.toggle("active", b.dataset.user === state.activeUser));
+    const syncTabButtons = () => document.querySelectorAll(".tab-btn, .res-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+
+    $("userSwitch").addEventListener("click", (e) => {
+      const b = e.target.closest(".user-btn"); if (!b) return;
+      state.activeUser = b.dataset.user;
+      localStorage.setItem(USER_KEY, state.activeUser);
+      syncUserButtons(); trackPresence(); showToast(`Aktif kişi: ${state.activeUser}`);
+    });
+    $("copyPromptBtn").addEventListener("click", () => copyText(WEBSITE_PROMPT, "Web sitesi promptu kopyalandı."));
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest(".tab-btn, .res-btn"); if (!b) return;
+      state.activeTab = b.dataset.tab;
+      localStorage.setItem(TAB_KEY, state.activeTab);
+      syncTabButtons(); renderAll();
+    });
+    $("addBtn").addEventListener("click", handleAddItem);
+    ["mapsUrlInput", "quickInfoInput"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") handleAddItem(); }));
+
+    $("contentArea").addEventListener("click", (e) => {
+      if (e.target.id === "copyAllCompletedBtn") {
+        const text = state.items.filter((x) => FINISHED.includes(x.status))
+          .map((x) => `${x.name} - ${x.websiteUrl || x.resolvedUrl || x.mapsUrl}`).join("\n");
+        copyText(text, "Tüm biten site linkleri kopyalandı.");
+        return;
+      }
+      const btn = e.target.closest("button"), card = e.target.closest("[data-id]");
+      if (!btn || !card) return;
+      const id = card.dataset.id, c = btn.classList;
+      if (c.contains("btn-start")) startItem(id);
+      else if (c.contains("btn-complete")) completeItemWithSite(id);
+      else if (c.contains("btn-cancel-start")) cancelItemToPending(id);
+      else if (c.contains("btn-delete")) deleteItem(id);
+      else if (c.contains("btn-copy-single")) copyText(btn.dataset.url, "Link kopyalandı.");
+      else if (c.contains("btn-set-phone")) {
+        const it = findItem(id);
+        if (!it) return;
+        askPrompt(`"${it.name}" için telefon numarası gir (ör. 0532 111 22 33):`, it.phone || "", "Kaydet").then((val) => {
+          if (val !== null) updateContactPhone(id, val);
+        });
+      }
+      else if (c.contains("btn-success")) markSuccess(id);
+      else if (c.contains("btn-fail")) markFailed(id);
+      else if (c.contains("btn-undo")) undoResult(id);
+    });
+
+    const resolveCache = new Map();
+    function getResolved(url) {
+      if (!resolveCache.has(url)) resolveCache.set(url, resolveViaBackend(url).then((d) => { if (!d) resolveCache.delete(url); return d; }));
+      return resolveCache.get(url);
     }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    document.getElementById("userSwitch").addEventListener("click", (e) => {
-      const btn = e.target.closest(".user-btn");
-      if (!btn) return;
-      state.activeUser = btn.dataset.user;
-      document.querySelectorAll(".user-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.user === state.activeUser);
-      });
-      showToast(`Aktif kişi: ${state.activeUser}`);
+    let previewTimer;
+    $("mapsUrlInput").addEventListener("input", () => {
+      clearTimeout(previewTimer);
+      const info = $("resolveInfo"), url = normalizeUrl($("mapsUrlInput").value);
+      if (!/goo\.gl|google\.[a-z.]+\/maps|maps\.google/i.test(url)) { info.textContent = ""; return; }
+      info.textContent = "Link çözümleniyor...";
+      previewTimer = setTimeout(async () => {
+        const d = await getResolved(url);
+        if (normalizeUrl($("mapsUrlInput").value) !== url) return;
+        if (!d) { info.textContent = "Link çözümlenemedi (backend kapalı olabilir). Yine de ekleyebilirsin."; return; }
+        const name = d.name || extractNameFromUrl(d.resolvedUrl || url);
+        const wa = buildWhatsAppUrl(extractPhone(d.phone));
+        info.innerHTML = `Bulundu: <b>${escapeHtml(name || "isim yok")}</b> · ` +
+          (wa ? `<a href="${escapeAttr(wa)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${escapeHtml(wa)}</a>` : "telefon bulunamadı");
+      }, 600);
     });
 
-    document.getElementById("tabsBar").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      state.activeTab = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === state.activeTab);
-      });
-      renderAll();
-    });
-
-    document.getElementById("addBtn").addEventListener("click", handleAddItem);
-    document.getElementById("mapsUrlInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleAddItem();
-    });
-    document.getElementById("quickInfoInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleAddItem();
-    });
-
-    document.getElementById("contentArea").addEventListener("click", (e) => {
-      const card = e.target.closest("[data-id]");
-      const id = card ? card.dataset.id : null;
-
-      if (e.target.classList.contains("btn-status") && id) {
-        setItemStatus(id, e.target.dataset.status);
-        return;
-      }
-
-      if (e.target.classList.contains("btn-save-meta") && id && card) {
-        const nameVal = card.querySelector(".edit-name")?.value || "";
-        const phoneVal = card.querySelector(".edit-phone")?.value || "";
-        updateItemFields(id, nameVal, phoneVal);
-        return;
-      }
-
-      if (e.target.classList.contains("btn-delete") && id) {
-        deleteItem(id);
-        return;
-      }
-
-      if (e.target.classList.contains("btn-copy-single")) {
-        copyText(e.target.dataset.url, "Link kopyalandı.");
-      }
-    });
-
+    setDb(DB_ON);
+    startRealtime();
+    syncUserButtons();
+    syncTabButtons();
     renderAll();
+    refresh();
   </script>
 </body>
 </html>
