@@ -191,8 +191,8 @@ Ortaya çıkan web sitesi, işletmenin internetteki dijital vitrini olmalı. Ziy
 Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşteriyi etkileyen, modern ve profesyonel bir dijital deneyim oluştur.`;
 
     // ===== Veritabanı (Supabase) — boş bırakırsan yerel mod çalışır =====
-    const SUPABASE_URL = "https://hfrrcookktqogegqfbeq.supabase.co";       // örn. https://abcdxyz.supabase.co
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmcnJjb29ra3Rxb2dlZ3FmYmVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzkzMTIsImV4cCI6MjExMjE1NTMxMn0.Q8vTWXt7PT5vxQf-iAs4eFEsWzBNmrgJzaBae79Y6Uc";  // Project Settings > API > anon public key
+    const SUPABASE_URL = "https://hfrrcookktqogegqfbeq.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmcnJjb29ra3Rxb2dlZ3FmYmVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzkzMTIsImV4cCI6MjExMjE1NTMxMn0.Q8vTWXt7PT5vxQf-iAs4eFEsWzBNmrgJzaBae79Y6Uc";
     // ====================================================================
 
     const DB_ON = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -369,7 +369,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       const t = $("toast");
       t.textContent = msg; t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 3400);
     }
     const findItem = (id) => state.items.find((x) => x.id === id);
     const touch = (item) => { item.updatedAt = Date.now(); item.updatedBy = state.activeUser; };
@@ -412,7 +412,19 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       if (!t) return "";
       return /^https?:\/\//i.test(t) ? t : "https://" + t;
     }
-    const linkKey = (u) => (u || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+
+    const linkKey = (u) => {
+      const raw = (u || "").trim();
+      if (!raw) return "";
+      try {
+        const parsed = new URL(raw);
+        ["utm_source", "utm_medium", "utm_campaign", "g_ep", "entry", "sa", "ved"].forEach((p) => parsed.searchParams.delete(p));
+        parsed.hash = "";
+        return (parsed.origin + parsed.pathname.replace(/\/+$/, "") + (parsed.search ? parsed.search : "")).toLowerCase();
+      } catch {
+        return raw.replace(/#.*$/, "").replace(/\/+$/, "").toLowerCase();
+      }
+    };
 
     function normalizePhoneToTr(digits) {
       let d = (digits || "").replace(/\D/g, "");
@@ -458,7 +470,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       } catch { return null; }
     }
 
-    const STATUS_LABEL = { pending: "Bekliyor", in_progress: "Başlandı", completed: "Bitti", success: "Başarılı", failed: "Başarısız" };
+    const STATUS_LABEL = { pending: "Tüm İşletmeler", in_progress: "Başlandı", completed: "İletişim / Bitenler", success: "Başarılı", failed: "Başarısız" };
     const statusLabel = (s) => STATUS_LABEL[s] || s;
 
     async function addRecord(item) {
@@ -489,16 +501,29 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       const extraInfo = infoInput.value.trim();
       if (!rawUrl) { showToast("Önce bir Google Maps linki gir."); urlInput.focus(); return; }
 
-      const isDup = (u) => state.items.some((i) => linkKey(i.mapsUrl) === linkKey(u) || linkKey(i.resolvedUrl) === linkKey(u));
-      if (isDup(rawUrl)) { showToast("Bu link zaten listede mevcut!"); return; }
+      const findDup = (u) => {
+        const k = linkKey(u);
+        return k ? state.items.find((i) => linkKey(i.mapsUrl) === k || linkKey(i.resolvedUrl) === k) : null;
+      };
+
+      const existingRaw = findDup(rawUrl);
+      if (existingRaw) {
+        showToast(`Bu link zaten "${statusLabel(existingRaw.status)}" sekmesinde kayıtlı (${existingRaw.name}).`);
+        return;
+      }
 
       state.isResolving = true; addBtn.disabled = true; addBtn.textContent = "Çözümleniyor...";
       try {
         const backendData = await getResolved(rawUrl);
         const finalUrl = (backendData && backendData.resolvedUrl) || rawUrl;
-        if (isDup(finalUrl)) { showToast("Bu link zaten listede mevcut!"); return; }
 
-        const phone = extractPhone(extraInfo) || extractPhone(backendData && backendData.phone);
+        const existingFinal = findDup(finalUrl);
+        if (existingFinal) {
+          showToast(`Bu işletme zaten "${statusLabel(existingFinal.status)}" sekmesinde kayıtlı (${existingFinal.name}).`);
+          return;
+        }
+
+        const phone = extractPhone(extraInfo) || extractPhone(backendData && backendData.phone) || extractPhone(backendData && backendData.snippet);
         let name = "";
         if (extraInfo) {
           const rest = extraInfo.replace(/\+?\d[\d\s\-().]{7,18}\d/g, " ").replace(/\s+/g, " ").trim();
@@ -514,7 +539,9 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
         };
         try { await addRecord(item); } catch { showToast("Veritabanına yazılamadı, tekrar dene."); return; }
         urlInput.value = ""; infoInput.value = ""; $("resolveInfo").textContent = "";
-        renderAll(); showToast(`${item.name} eklendi.`);
+        renderAll();
+        showToast(`${item.name} eklendi.`);
+        if (DB_ON) refresh();
       } finally {
         state.isResolving = false; addBtn.disabled = false; addBtn.textContent = "Çöz ve Ekle";
       }
@@ -814,7 +841,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
         if (normalizeUrl($("mapsUrlInput").value) !== url) return;
         if (!d) { info.textContent = "Link çözümlenemedi (backend kapalı olabilir). Yine de ekleyebilirsin."; return; }
         const name = d.name || extractNameFromUrl(d.resolvedUrl || url);
-        const wa = buildWhatsAppUrl(extractPhone(d.phone));
+        const wa = buildWhatsAppUrl(extractPhone(d.phone) || extractPhone(d.snippet));
         info.innerHTML = `Bulundu: <b>${escapeHtml(name || "isim yok")}</b> · ` +
           (wa ? `<a href="${escapeAttr(wa)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${escapeHtml(wa)}</a>` : "telefon bulunamadı");
       }, 600);
