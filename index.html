@@ -116,7 +116,7 @@
       </div>
       <div class="hint" id="resolveInfo" style="color:var(--accent)" aria-live="polite"></div>
       <div class="hint">
-        <strong>İletişim Listesi</strong> sekmesinden WhatsApp mesajı attıktan sonra <strong>Yazıldı</strong> butonuna basarak işletmeyi <strong>Cevap Bekliyor</strong> sekmesine alabilirsin.
+        <strong>İletişim Listesi</strong> sekmesinde <strong>Yazıldı</strong> butonuna basınca kayıt <strong>Cevap Bekliyor</strong> sekmesine geçer; <strong>Başarılı</strong> ve <strong>Başarısız</strong> işlemleri <strong>Cevap Bekliyor</strong> sekmesinden yapılır.
       </div>
     </section>
 
@@ -633,7 +633,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       const amount = parseAmount(raw);
       if (isNaN(amount)) { showToast("Geçerli bir miktar gir (ör. 5000 veya 1.500,50)."); return; }
       const me = state.activeUser;
-      if (await transition(id, item.status, (n) => { n.status = "success"; n.saleAmount = amount; n.resultBy = me; n.resultAt = Date.now(); }))
+      if (await transition(id, "waiting_reply", (n) => { n.status = "success"; n.saleAmount = amount; n.resultBy = me; n.resultAt = Date.now(); }))
         showToast(`"${item.name}" başarılı: ${fmtMoney(amount)} olarak kaydedildi.`);
     }
 
@@ -642,18 +642,16 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       if (!item) return;
       if (!(await askConfirm(`"${item.name}" başarısız olarak işaretlensin mi?`))) return;
       const me = state.activeUser;
-      if (await transition(id, item.status, (n) => { n.status = "failed"; n.saleAmount = null; n.resultBy = me; n.resultAt = Date.now(); }))
+      if (await transition(id, "waiting_reply", (n) => { n.status = "failed"; n.saleAmount = null; n.resultBy = me; n.resultAt = Date.now(); }))
         showToast(`"${item.name}" başarısız olarak kaydedildi.`);
     }
 
     async function undoResult(id) {
       const item = findItem(id);
       if (!item) return;
-      const targetStatus = item.writtenAt ? "waiting_reply" : "completed";
-      const targetLabel = item.writtenAt ? "Cevap Bekliyor" : "İletişim Listesi";
-      if (!(await askConfirm(`"${item.name}" sonucu geri alınıp ${targetLabel} sekmesine dönsün mü?`))) return;
-      if (await transition(id, item.status, (n) => { n.status = targetStatus; n.saleAmount = null; n.resultBy = null; n.resultAt = null; }))
-        showToast(`${targetLabel} sekmesine geri alındı.`);
+      if (!(await askConfirm(`"${item.name}" sonucu geri alınıp Cevap Bekliyor sekmesine dönsün mü?`))) return;
+      if (await transition(id, item.status, (n) => { n.status = "waiting_reply"; n.saleAmount = null; n.resultBy = null; n.resultAt = null; }))
+        showToast("Cevap Bekliyor sekmesine geri alındı.");
     }
 
     function renderCounts() {
@@ -754,8 +752,6 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
                     : `<button type="button" class="btn btn-ghost btn-sm btn-set-phone">Numara Ekle</button>`
                 }
                 <button type="button" class="btn btn-info btn-sm btn-written">Yazıldı</button>
-                <button type="button" class="btn btn-done btn-sm btn-success">Başarılı</button>
-                <button type="button" class="btn btn-danger btn-sm btn-fail">Başarısız</button>
               </div>
             </article>`;
           }).join("")}
