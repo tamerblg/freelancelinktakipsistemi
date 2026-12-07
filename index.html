@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Taha &amp; Tamer — İşletme Takip &amp; WhatsApp Paneli</title>
   <style>
-    :root{--bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--accent:#38bdf8;--taha:#818cf8;--tamer:#34d399;--warn:#f59e0b;--done:#22c55e;--danger:#ef4444}
+    :root{--bg:#0f172a;--panel:#1e293b;--panel-2:#0b1220;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--accent:#38bdf8;--taha:#818cf8;--tamer:#34d399;--warn:#f59e0b;--done:#22c55e;--danger:#ef4444;--info:#a855f7}
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:20px}
     .container{max-width:1180px;margin:0 auto}
@@ -32,6 +32,7 @@
     .btn:disabled{opacity:.55;cursor:not-allowed}
     .btn-ghost{background:var(--panel-2);color:var(--text);border:1px solid var(--border)}
     .btn-warn{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+    .btn-info{background:rgba(168,85,247,.18);color:#d8b4fe;border:1px solid rgba(168,85,247,.45)}
     .btn-done{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
     .btn-wa{background:#16a34a;color:#fff}
     .btn-wa:hover{background:#15803d}
@@ -46,6 +47,7 @@
     .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
     .card.status-in_progress{border-color:rgba(245,158,11,.65)}
     .card.status-completed{border-color:rgba(34,197,94,.55)}
+    .card.status-waiting_reply{border-color:rgba(168,85,247,.6)}
     .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .biz-title{font-size:1.04rem;font-weight:700;word-break:break-word}
     .badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -53,6 +55,7 @@
     .badge-pending{color:var(--muted)}
     .badge-in_progress{color:#fcd34d;border-color:rgba(245,158,11,.45)}
     .badge-completed{color:#86efac;border-color:rgba(34,197,94,.45)}
+    .badge-waiting_reply{color:#d8b4fe;border-color:rgba(168,85,247,.5)}
     .badge-Taha{color:var(--taha);border-color:var(--taha)}
     .badge-Tamer{color:var(--tamer);border-color:var(--tamer)}
     .url-line{font-size:.8rem;color:var(--accent);word-break:break-all}
@@ -88,7 +91,7 @@
     <header>
       <div class="brand">
         <h1>Taha &amp; Tamer — İşletme Takip &amp; WhatsApp Paneli</h1>
-        <p>İşletmeleri ekle, onaylı başla/bitir/iptal/sil yönet, biten siteleri ve WhatsApp linklerini takip et.</p>
+        <p>İşletmeleri ekle, onaylı başla/bitir/iptal/sil yönet, biten siteleri ve WhatsApp iletişim sürecini takip et.</p>
         <div class="sync-badge">
           <span class="dot off" id="apiDot"></span>
           <span id="syncStatusText">...</span><span id="presenceText" style="color:var(--text)"></span>
@@ -113,7 +116,7 @@
       </div>
       <div class="hint" id="resolveInfo" style="color:var(--accent)" aria-live="polite"></div>
       <div class="hint">
-        Tüm İşletmeler sekmesinde link gizli tutulur; yalnızca dükkan adı, <strong>Başla</strong> ve <strong>Sil</strong> butonları görünür. <strong>Başlandı</strong> sekmesinde başlayan kişinin yanında link kopyalama butonu bulunur.
+        <strong>İletişim Listesi</strong> sekmesinden WhatsApp mesajı attıktan sonra <strong>Yazıldı</strong> butonuna basarak işletmeyi <strong>Cevap Bekliyor</strong> sekmesine alabilirsin.
       </div>
     </section>
 
@@ -122,6 +125,7 @@
       <button type="button" class="tab-btn" data-tab="in_progress">Başlandı (<span id="countProgress">0</span>)</button>
       <button type="button" class="tab-btn" data-tab="completed">Bitenler Listesi (<span id="countCompleted">0</span>)</button>
       <button type="button" class="tab-btn" data-tab="contacts">İletişim Listesi (<span id="countContacts">0</span>)</button>
+      <button type="button" class="tab-btn" data-tab="waiting_reply">Cevap Bekliyor (<span id="countWaiting">0</span>)</button>
     </nav>
 
     <main id="contentArea"></main>
@@ -202,8 +206,8 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
     const USER_KEY = "taha_tamer_user", TAB_KEY = "taha_tamer_tab";
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("taha_tamer_isletmeler_channel") : null;
     const $ = (id) => document.getElementById(id);
-    const TABS = ["all", "in_progress", "completed", "contacts", "success", "failed"];
-    const FINISHED = ["completed", "success", "failed"];
+    const TABS = ["all", "in_progress", "completed", "contacts", "waiting_reply", "success", "failed"];
+    const FINISHED = ["completed", "waiting_reply", "success", "failed"];
 
     let state = {
       activeUser: localStorage.getItem(USER_KEY) === "Tamer" ? "Tamer" : "Taha",
@@ -330,6 +334,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
         pending: i < 0 ? `${who} yeni işletme ekledi: ${item.name}` : `${who} "${item.name}" işini iptal etti`,
         in_progress: `${who} "${item.name}" işine başladı`,
         completed: `${who} "${item.name}" işini bitirdi`,
+        waiting_reply: `${who} "${item.name}" işletmesine yazdı (Cevap Bekliyor)`,
         success: `${who} "${item.name}" başarılı oldu`,
         failed: `${who} "${item.name}" başarısız oldu`
       };
@@ -470,7 +475,14 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       } catch { return null; }
     }
 
-    const STATUS_LABEL = { pending: "Tüm İşletmeler", in_progress: "Başlandı", completed: "İletişim / Bitenler", success: "Başarılı", failed: "Başarısız" };
+    const STATUS_LABEL = {
+      pending: "Tüm İşletmeler",
+      in_progress: "Başlandı",
+      completed: "İletişim Listesi",
+      waiting_reply: "Cevap Bekliyor",
+      success: "Başarılı",
+      failed: "Başarısız"
+    };
     const statusLabel = (s) => STATUS_LABEL[s] || s;
 
     async function addRecord(item) {
@@ -596,6 +608,23 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
         showToast(phone ? "WhatsApp linki güncellendi." : "Geçerli bir telefon numarası girilmedi.");
     }
 
+    async function markWritten(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" işletmesine WhatsApp'tan yazıldı olarak işaretlensin mi?\n\nKayıt "Cevap Bekliyor" sekmesine taşınacak.`))) return;
+      const me = state.activeUser;
+      if (await transition(id, "completed", (n) => { n.status = "waiting_reply"; n.writtenBy = me; n.writtenAt = Date.now(); }))
+        showToast(`"${item.name}" Cevap Bekliyor sekmesine taşındı.`);
+    }
+
+    async function backToContacts(id) {
+      const item = findItem(id);
+      if (!item) return;
+      if (!(await askConfirm(`"${item.name}" tekrar İletişim Listesi'ne dönsün mü?`))) return;
+      if (await transition(id, "waiting_reply", (n) => { n.status = "completed"; n.writtenBy = null; n.writtenAt = null; }))
+        showToast(`"${item.name}" İletişim Listesi'ne geri alındı.`);
+    }
+
     async function markSuccess(id) {
       const item = findItem(id);
       if (!item) return;
@@ -604,25 +633,27 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       const amount = parseAmount(raw);
       if (isNaN(amount)) { showToast("Geçerli bir miktar gir (ör. 5000 veya 1.500,50)."); return; }
       const me = state.activeUser;
-      if (await transition(id, "completed", (n) => { n.status = "success"; n.saleAmount = amount; n.resultBy = me; n.resultAt = Date.now(); }))
+      if (await transition(id, item.status, (n) => { n.status = "success"; n.saleAmount = amount; n.resultBy = me; n.resultAt = Date.now(); }))
         showToast(`"${item.name}" başarılı: ${fmtMoney(amount)} olarak kaydedildi.`);
     }
 
     async function markFailed(id) {
       const item = findItem(id);
       if (!item) return;
-      if (!(await askConfirm(`"${item.name}" başarısız olarak işaretlensin mi? İletişim listesinden kalkar.`))) return;
+      if (!(await askConfirm(`"${item.name}" başarısız olarak işaretlensin mi?`))) return;
       const me = state.activeUser;
-      if (await transition(id, "completed", (n) => { n.status = "failed"; n.saleAmount = null; n.resultBy = me; n.resultAt = Date.now(); }))
+      if (await transition(id, item.status, (n) => { n.status = "failed"; n.saleAmount = null; n.resultBy = me; n.resultAt = Date.now(); }))
         showToast(`"${item.name}" başarısız olarak kaydedildi.`);
     }
 
     async function undoResult(id) {
       const item = findItem(id);
       if (!item) return;
-      if (!(await askConfirm(`"${item.name}" sonucu geri alınıp İletişim Listesi'ne dönsün mü?`))) return;
-      if (await transition(id, item.status, (n) => { n.status = "completed"; n.saleAmount = null; n.resultBy = null; n.resultAt = null; }))
-        showToast("İletişim listesine geri alındı.");
+      const targetStatus = item.writtenAt ? "waiting_reply" : "completed";
+      const targetLabel = item.writtenAt ? "Cevap Bekliyor" : "İletişim Listesi";
+      if (!(await askConfirm(`"${item.name}" sonucu geri alınıp ${targetLabel} sekmesine dönsün mü?`))) return;
+      if (await transition(id, item.status, (n) => { n.status = targetStatus; n.saleAmount = null; n.resultBy = null; n.resultAt = null; }))
+        showToast(`${targetLabel} sekmesine geri alındı.`);
     }
 
     function renderCounts() {
@@ -631,6 +662,7 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
       $("countProgress").textContent = c((x) => x.status === "in_progress");
       $("countCompleted").textContent = c((x) => FINISHED.includes(x.status));
       $("countContacts").textContent = c((x) => x.status === "completed");
+      $("countWaiting").textContent = c((x) => x.status === "waiting_reply");
       $("countSuccess").textContent = c((x) => x.status === "success");
       $("countFailed").textContent = c((x) => x.status === "failed");
     }
@@ -721,8 +753,47 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
                     ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'tan Yaz</a>`
                     : `<button type="button" class="btn btn-ghost btn-sm btn-set-phone">Numara Ekle</button>`
                 }
+                <button type="button" class="btn btn-info btn-sm btn-written">Yazıldı</button>
                 <button type="button" class="btn btn-done btn-sm btn-success">Başarılı</button>
                 <button type="button" class="btn btn-danger btn-sm btn-fail">Başarısız</button>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function renderWaitingList(items) {
+      if (!items.length) return `<div class="empty">Şu an cevap bekleyen işletme yok. <strong>İletişim Listesi</strong> sekmesinde <strong>Yazıldı</strong> butonuna bastığın işletmeler burada görünür.</div>`;
+      return `
+        <div class="cards">
+          ${items.map((item) => {
+            const waUrl = buildWhatsAppUrl(item.phone);
+            const site = item.websiteUrl || item.resolvedUrl || item.mapsUrl;
+            const who = item.writtenBy || "";
+            return `
+            <article class="card status-waiting_reply" data-id="${escapeAttr(item.id)}">
+              <div class="card-top">
+                <div class="biz-title">${escapeHtml(item.name)}</div>
+                <div class="badges">
+                  <span class="badge badge-waiting_reply">Cevap Bekliyor</span>
+                  ${who ? `<span class="badge badge-${escapeAttr(who)}">${escapeHtml(who)} yazdı</span>` : ""}
+                </div>
+              </div>
+              ${site ? `<div class="url-line"><a href="${escapeAttr(site)}" target="_blank" rel="noopener noreferrer">${escapeHtml(site)}</a></div>` : ""}
+              ${
+                waUrl
+                  ? `<div class="url-line"><a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(waUrl)}</a></div>`
+                  : ""
+              }
+              <div class="card-actions">
+                ${
+                  waUrl
+                    ? `<a class="btn btn-wa btn-sm" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp'ı Aç</a>`
+                    : `<button type="button" class="btn btn-ghost btn-sm btn-set-phone">Numara Ekle</button>`
+                }
+                <button type="button" class="btn btn-done btn-sm btn-success">Başarılı</button>
+                <button type="button" class="btn btn-danger btn-sm btn-fail">Başarısız</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-back-contacts">İletişime Geri Al</button>
               </div>
             </article>`;
           }).join("")}
@@ -771,6 +842,8 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
         main.innerHTML = renderCompletedList(items.filter((x) => FINISHED.includes(x.status)));
       } else if (tab === "contacts") {
         main.innerHTML = renderContactsList(items.filter((x) => x.status === "completed"));
+      } else if (tab === "waiting_reply") {
+        main.innerHTML = renderWaitingList(items.filter((x) => x.status === "waiting_reply"));
       } else if (tab === "success" || tab === "failed") {
         main.innerHTML = renderResultTab(tab === "success");
       }
@@ -820,6 +893,8 @@ Sadece çalışan bir web sitesi değil, görsel kalitesiyle potansiyel müşter
           if (val !== null) updateContactPhone(id, val);
         });
       }
+      else if (c.contains("btn-written")) markWritten(id);
+      else if (c.contains("btn-back-contacts")) backToContacts(id);
       else if (c.contains("btn-success")) markSuccess(id);
       else if (c.contains("btn-fail")) markFailed(id);
       else if (c.contains("btn-undo")) undoResult(id);
